@@ -1,0 +1,492 @@
+
+Question 1: Depth First Search (DFS)
+Implement Depth First Search (DFS) in C++ using an adjacency list. Start the traversal from vertex A and display the order in which the vertices are visited.
+Code
+#include <iostream>
+#include <vector>
+#include <algorithm>
+using namespace std;
+ 
+const int N = 8;                       // A=0, B=1, ... H=7
+vector<pair<int,int>> adj[N];          // (neighbour, weight)
+bool visited[N];
+ 
+void addEdge(int u, int v, int w) {
+    adj[u].push_back({v, w});
+    adj[v].push_back({u, w});          // undirected graph
+}
+ 
+void dfs(int u) {
+    visited[u] = true;
+    cout << char('A' + u) << " ";
+    for (auto e : adj[u])
+        if (!visited[e.first])
+            dfs(e.first);
+}
+ 
+int main() {
+    // A=0 B=1 C=2 D=3 E=4 F=5 G=6 H=7
+    addEdge(0,1,1);  addEdge(0,3,3);  addEdge(0,2,2);
+    addEdge(1,3,5);  addEdge(1,7,12); addEdge(2,3,2);
+    addEdge(2,4,4);  addEdge(3,5,1);  addEdge(3,4,1);
+    addEdge(4,6,6);  addEdge(6,7,2);
+ 
+    for (int i = 0; i < N; i++) sort(adj[i].begin(), adj[i].end());
+ 
+    cout << "Adjacency List:\n";
+    for (int i = 0; i < N; i++) {
+        cout << char('A' + i) << " -> ";
+        for (auto e : adj[i]) cout << char('A' + e.first) << " ";
+        cout << "\n";
+    }
+ 
+    cout << "\nDFS Traversal starting from A:\n";
+    dfs(0);
+    cout << endl;
+    return 0;
+}
+Output
+Adjacency List:
+A -> B C D 
+B -> A D H 
+C -> A D E 
+D -> A B C E F 
+E -> C D G 
+F -> D 
+G -> E H 
+H -> B G 
+ 
+DFS Traversal starting from A:
+A B D C E G H F
+
+
+Question 2: Breadth First Search (BFS)
+Implement Breadth First Search (BFS) in C++ using an adjacency list and a queue. Start the traversal from vertex A and display the visiting order.
+Code
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <algorithm>
+using namespace std;
+ 
+const int N = 8;                       // A=0, B=1, ... H=7
+vector<pair<int,int>> adj[N];          // (neighbour, weight)
+ 
+void addEdge(int u, int v, int w) {
+    adj[u].push_back({v, w});
+    adj[v].push_back({u, w});
+}
+ 
+void bfs(int start) {
+    bool visited[N] = {false};
+    queue<int> q;
+    visited[start] = true;
+    q.push(start);
+ 
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        cout << char('A' + u) << " ";
+        for (auto e : adj[u]) {
+            if (!visited[e.first]) {
+                visited[e.first] = true;
+                q.push(e.first);
+            }
+        }
+    }
+}
+ 
+int main() {
+    addEdge(0,1,1);  addEdge(0,3,3);  addEdge(0,2,2);
+    addEdge(1,3,5);  addEdge(1,7,12); addEdge(2,3,2);
+    addEdge(2,4,4);  addEdge(3,5,1);  addEdge(3,4,1);
+    addEdge(4,6,6);  addEdge(6,7,2);
+ 
+    for (int i = 0; i < N; i++) sort(adj[i].begin(), adj[i].end());
+ 
+    cout << "Adjacency List:\n";
+    for (int i = 0; i < N; i++) {
+        cout << char('A' + i) << " -> ";
+        for (auto e : adj[i]) cout << char('A' + e.first) << " ";
+        cout << "\n";
+    }
+ 
+    cout << "\nBFS Traversal starting from A:\n";
+    bfs(0);
+    cout << endl;
+    return 0;
+}
+Output
+Adjacency List:
+A -> B C D 
+B -> A D H 
+C -> A D E 
+D -> A B C E F 
+E -> C D G 
+F -> D 
+G -> E H 
+H -> B G 
+ 
+BFS Traversal starting from A:
+A B C D H E F G
+
+
+Question 3: Dijkstra's Algorithm
+Implement Dijkstra's Shortest Path Algorithm in C++ using a weighted adjacency list and a min priority queue. Take A as the source and display the shortest distance and path to every vertex.
+Code
+#include <iostream>
+#include <vector>
+#include <queue>
+#include <climits>
+#include <algorithm>
+using namespace std;
+ 
+const int N = 8;
+vector<pair<int,int>> adj[N];          // (neighbour, weight)
+ 
+void addEdge(int u, int v, int w) {
+    adj[u].push_back({v, w});
+    adj[v].push_back({u, w});
+}
+ 
+void printPath(int v, int parent[]) {
+    if (parent[v] == -1) {
+        cout << char('A' + v);
+        return;
+    }
+    printPath(parent[v], parent);
+    cout << " -> " << char('A' + v);
+}
+ 
+void dijkstra(int src) {
+    int dist[N], parent[N];
+    for (int i = 0; i < N; i++) { dist[i] = INT_MAX; parent[i] = -1; }
+ 
+    // min priority queue of (distance, vertex)
+    priority_queue<pair<int,int>, vector<pair<int,int>>, greater<pair<int,int>>> pq;
+    dist[src] = 0;
+    pq.push({0, src});
+ 
+    while (!pq.empty()) {
+        int u = pq.top().second;
+        int d = pq.top().first;
+        pq.pop();
+        if (d > dist[u]) continue;
+        for (auto e : adj[u]) {
+            int v = e.first, w = e.second;
+            if (dist[u] + w < dist[v]) {
+                dist[v] = dist[u] + w;
+                parent[v] = u;
+                pq.push({dist[v], v});
+            }
+        }
+    }
+ 
+    cout << "Vertex\tDistance\tPath\n";
+    for (int i = 0; i < N; i++) {
+        cout << char('A' + i) << "\t" << dist[i] << "\t\t";
+        printPath(i, parent);
+        cout << "\n";
+    }
+}
+ 
+int main() {
+    addEdge(0,1,1);  addEdge(0,3,3);  addEdge(0,2,2);
+    addEdge(1,3,5);  addEdge(1,7,12); addEdge(2,3,2);
+    addEdge(2,4,4);  addEdge(3,5,1);  addEdge(3,4,1);
+    addEdge(4,6,6);  addEdge(6,7,2);
+ 
+    cout << "Weighted Adjacency List:\n";
+    for (int i = 0; i < N; i++) {
+        cout << char('A' + i) << " -> ";
+        for (auto e : adj[i]) cout << "(" << char('A' + e.first) << "," << e.second << ") ";
+        cout << "\n";
+    }
+ 
+    cout << "\nShortest paths from source A:\n";
+    dijkstra(0);
+    return 0;
+}
+Output
+Weighted Adjacency List:
+A -> (B,1) (D,3) (C,2) 
+B -> (A,1) (D,5) (H,12) 
+C -> (A,2) (D,2) (E,4) 
+D -> (A,3) (B,5) (C,2) (F,1) (E,1) 
+E -> (C,4) (D,1) (G,6) 
+F -> (D,1) 
+G -> (E,6) (H,2) 
+H -> (B,12) (G,2) 
+ 
+Shortest paths from source A:
+Vertex  Distance        Path
+A       0               A
+B       1               A -> B
+C       2               A -> C
+D       3               A -> D
+E       4               A -> D -> E
+F       4               A -> D -> F
+G       10              A -> D -> E -> G
+H       12              A -> D -> E -> G -> H
+
+
+Question 4: Kahn's Algorithm (Topological Sort)
+Implement Kahn's Algorithm in C++ for the directed graph. Calculate the indegree of every vertex, process zero-indegree vertices using a queue, display the topological order and detect a cycle.
+Code
+#include <iostream>
+#include <vector>
+#include <queue>
+using namespace std;
+ 
+const int N = 8;                       // A=0, B=1, ... H=7
+vector<pair<int,int>> adj[N];          // (neighbour, weight) - directed
+ 
+void addEdge(int u, int v, int w) {
+    adj[u].push_back({v, w});          // only one direction
+}
+ 
+int main() {
+    // same weights as the undirected graph, now with directions
+    addEdge(0,1,1);   // A -> B
+    addEdge(1,3,5);   // B -> D
+    addEdge(0,3,3);   // A -> D
+    addEdge(0,2,2);   // A -> C
+    addEdge(3,4,1);   // D -> E
+    addEdge(3,5,1);   // D -> F
+    addEdge(3,2,2);   // D -> C
+    addEdge(4,2,4);   // E -> C
+    addEdge(4,6,6);   // E -> G
+    addEdge(1,7,12);  // B -> H
+    addEdge(7,6,2);   // H -> G
+ 
+    cout << "Adjacency List:\n";
+    for (int i = 0; i < N; i++) {
+        cout << char('A' + i) << " -> ";
+        for (auto e : adj[i]) cout << char('A' + e.first) << "(" << e.second << ") ";
+        cout << "\n";
+    }
+ 
+    // Step 1: calculate indegree
+    int indegree[N] = {0};
+    for (int u = 0; u < N; u++)
+        for (auto e : adj[u])
+            indegree[e.first]++;
+ 
+    cout << "\nIndegrees:\n";
+    for (int i = 0; i < N; i++)
+        cout << char('A' + i) << " = " << indegree[i] << "\n";
+ 
+    // Step 2: push all vertices with indegree 0
+    queue<int> q;
+    for (int i = 0; i < N; i++)
+        if (indegree[i] == 0) q.push(i);
+ 
+    // Step 3: Kahn's algorithm
+    vector<int> order;
+    while (!q.empty()) {
+        int u = q.front();
+        q.pop();
+        order.push_back(u);
+        for (auto e : adj[u]) {
+            indegree[e.first]--;
+            if (indegree[e.first] == 0)
+                q.push(e.first);
+        }
+    }
+ 
+    // Step 4: display result and detect cycle
+    cout << "\nTopological Order:\n";
+    for (int v : order) cout << char('A' + v) << " ";
+    cout << "\n";
+ 
+    if (order.size() != N)
+        cout << "\nCycle detected in the graph!\n";
+    else
+        cout << "\nNo cycle detected. The graph is a DAG.\n";
+    return 0;
+}
+Output
+Adjacency List:
+A -> B(1) D(3) C(2) 
+B -> D(5) H(12) 
+C -> 
+D -> E(1) F(1) C(2) 
+E -> C(4) G(6) 
+F -> 
+G -> 
+H -> G(2) 
+ 
+Indegrees:
+A = 0
+B = 1
+C = 3
+D = 2
+E = 1
+F = 1
+G = 2
+H = 1
+ 
+Topological Order:
+A B D H E F C G 
+ 
+No cycle detected. The graph is a DAG.
+
+
+Question 5: Airport Landing Management System (Min Heap)
+Implement an Airport Landing Management System using a Min Heap. Each Plane has a name, remaining fuel, time to reach the airport and number of passengers. The heap is built and tested using three criteria: fuel, time and passengers.
+Code
+#include <iostream>
+#include <vector>
+#include <string>
+using namespace std;
+ 
+struct Plane {
+    string name;
+    int fuel;          // remaining fuel
+    int time;          // time to reach the airport (minutes)
+    int passengers;
+};
+ 
+// 1 = fuel, 2 = time, 3 = passengers
+int criteria = 1;
+ 
+int key(const Plane &p) {
+    if (criteria == 1) return p.fuel;
+    if (criteria == 2) return p.time;
+    return p.passengers;
+}
+ 
+// returns true if a must be above b in the heap (a has higher priority)
+bool hasPriority(const Plane &a, const Plane &b) {
+    return key(a) < key(b);
+}
+ 
+vector<Plane> heap;
+ 
+void insertPlane(Plane p) {
+    heap.push_back(p);
+    int i = heap.size() - 1;
+    while (i > 0 && hasPriority(heap[i], heap[(i - 1) / 2])) {
+        swap(heap[i], heap[(i - 1) / 2]);
+        i = (i - 1) / 2;
+    }
+}
+ 
+Plane deleteMin() {
+    Plane top = heap[0];
+    heap[0] = heap.back();
+    heap.pop_back();
+    int i = 0, n = heap.size();
+    while (true) {
+        int l = 2 * i + 1, r = 2 * i + 2, best = i;
+        if (l < n && hasPriority(heap[l], heap[best])) best = l;
+        if (r < n && hasPriority(heap[r], heap[best])) best = r;
+        if (best == i) break;
+        swap(heap[i], heap[best]);
+        i = best;
+    }
+    return top;
+}
+ 
+// prints the tree sideways: right child on top, root on the left
+void printTree(int i, int level) {
+    if (i >= (int)heap.size()) return;
+    printTree(2 * i + 2, level + 1);
+    for (int k = 0; k < level; k++) cout << "        ";
+    cout << heap[i].name << " (" << key(heap[i]) << ")\n";
+    printTree(2 * i + 1, level + 1);
+}
+ 
+void run(int c, string title, vector<Plane> planes) {
+    criteria = c;
+    heap.clear();
+    cout << "==================================================\n";
+    cout << title << "\n";
+    cout << "==================================================\n";
+    for (auto p : planes) insertPlane(p);
+ 
+    cout << "Min Heap (tree format):\n";
+    printTree(0, 0);
+ 
+    cout << "\nLanding order:\n";
+    int n = 1;
+    while (!heap.empty()) {
+        Plane p = deleteMin();
+        cout << n++ << ". " << p.name << "  (Fuel: " << p.fuel
+             << ", Time: " << p.time << ", Passengers: " << p.passengers << ")\n";
+    }
+    cout << "\n";
+}
+ 
+int main() {
+    vector<Plane> planes = {
+        {"PK101", 50, 30, 180},
+        {"PK202", 20, 45, 120},
+        {"PK303", 80, 10, 250},
+        {"PK404", 35, 25,  90},
+        {"PK505", 15, 60, 300},
+        {"PK606", 60, 15, 150}
+    };
+ 
+    run(1, "FUEL PRIORITY (least fuel lands first)", planes);
+    run(2, "TIME PRIORITY (least arrival time lands first)", planes);
+    run(3, "PASSENGER PRIORITY (fewest passengers lands first)", planes);
+    return 0;
+}
+Output
+==================================================
+FUEL PRIORITY (least fuel lands first)
+==================================================
+Min Heap (tree format):
+        PK606 (60)
+                PK303 (80)
+PK505 (15)
+                PK404 (35)
+        PK202 (20)
+                PK101 (50)
+ 
+Landing order:
+1. PK505  (Fuel: 15, Time: 60, Passengers: 300)
+2. PK202  (Fuel: 20, Time: 45, Passengers: 120)
+3. PK404  (Fuel: 35, Time: 25, Passengers: 90)
+4. PK101  (Fuel: 50, Time: 30, Passengers: 180)
+5. PK606  (Fuel: 60, Time: 15, Passengers: 150)
+6. PK303  (Fuel: 80, Time: 10, Passengers: 250)
+ 
+==================================================
+TIME PRIORITY (least arrival time lands first)
+==================================================
+Min Heap (tree format):
+        PK606 (15)
+                PK101 (30)
+PK303 (10)
+                PK505 (60)
+        PK404 (25)
+                PK202 (45)
+ 
+Landing order:
+1. PK303  (Fuel: 80, Time: 10, Passengers: 250)
+2. PK606  (Fuel: 60, Time: 15, Passengers: 150)
+3. PK404  (Fuel: 35, Time: 25, Passengers: 90)
+4. PK101  (Fuel: 50, Time: 30, Passengers: 180)
+5. PK202  (Fuel: 20, Time: 45, Passengers: 120)
+6. PK505  (Fuel: 15, Time: 60, Passengers: 300)
+ 
+==================================================
+PASSENGER PRIORITY (fewest passengers lands first)
+==================================================
+Min Heap (tree format):
+        PK606 (150)
+                PK303 (250)
+PK404 (90)
+                PK505 (300)
+        PK202 (120)
+                PK101 (180)
+ 
+Landing order:
+1. PK404  (Fuel: 35, Time: 25, Passengers: 90)
+2. PK202  (Fuel: 20, Time: 45, Passengers: 120)
+3. PK606  (Fuel: 60, Time: 15, Passengers: 150)
+4. PK101  (Fuel: 50, Time: 30, Passengers: 180)
+5. PK303  (Fuel: 80, Time: 10, Passengers: 250)
+6. PK505  (Fuel: 15, Time: 60, Passengers: 300)
